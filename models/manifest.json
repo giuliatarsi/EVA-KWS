@@ -1,0 +1,74 @@
+{
+  "B001": {
+    "source_run": "results/final_model_b001/20261120_173628_413187",
+    "files": {
+      "eva_inference.keras": {
+        "bytes": 64935,
+        "sha256": "3be483df3a32cdf4f5cdc54264513e7d5e93df52fcfcba146a77a7c740a4bf33"
+      },
+      "eva_float32.tflite": {
+        "bytes": 26828,
+        "sha256": "bc5569a8b38538f2da6bcfc989c81f59bc9079df0fcd841ae6f888205213e30e"
+      },
+      "eva_int8.tflite": {
+        "bytes": 11784,
+        "sha256": "3b6ca4fcbe67e12df7e3395ae186e702a4d7dd491fc9487bab61aca1f8bd0c48"
+      }
+    },
+    "firmware_int8_verified": true
+  },
+  "B003": {
+    "source_run": "results/final_model/20261120_152323_263633",
+    "files": {
+      "eva_inference.keras": {
+        "bytes": 53031,
+        "sha256": "5f29a74284a36ea97296c4ac912ec40f1726e18fd296737dd3add9551ce393e3"
+      },
+      "eva_float32.tflite": {
+        "bytes": 14924,
+        "sha256": "7546232c291301cdc186345a1698478d3b36c8fdfb6f135047e8e63eff352ce1"
+      },
+      "eva_int8.tflite": {
+        "bytes": 8808,
+        "sha256": "fb45c08c179cf80018f6c0281bd2fd415adb641d5c3ec162086b83f0197a98aa"
+      }
+    },
+    "firmware_int8_verified": true
+  },
+  "T001_dropout050": {
+    "source_run": "results/final_model_three_class/20261120_161757_451012",
+    "files": {
+      "eva_inference.keras": {
+        "bytes": 65845,
+        "sha256": "4ec462e861e78cf25ae2a4b90b619e92238eb706d424811f13b5656c11091ad6"
+      },
+      "eva_float32.tflite": {
+        "bytes": 27728,
+        "sha256": "19b5b363e18d75d4c809fd7d22f4aaaea469757741b13d63ac5807aaade2462c"
+      },
+      "eva_int8.tflite": {
+        "bytes": 12040,
+        "sha256": "31c32a549be1790832c33af9ec9c8bdcc0162b4ea27dd3f0645d35024b78f262"
+      }
+    },
+    "firmware_int8_verified": true
+  },
+  "T003_dropout025": {
+    "source_run": "results/final_model_t003_dropout025/20261120_175233_760378",
+    "files": {
+      "eva_inference.keras": {
+        "bytes": 54603,
+        "sha256": "52efb8efa0c601f56d12331575418773320548a492bf94e63ada5c5848afbdf0"
+      },
+      "eva_float32.tflite": {
+        "bytes": 16496,
+        "sha256": "b6a8d31a98e9f9dab851b9a91bbf33306ee7514009980d16468d109a1411dda0"
+      },
+      "eva_int8.tflite": {
+        "bytes": 9232,
+        "sha256": "15360733e70e97a065c0cf00e1dce29251c14bdde04e5d3322f29c84cf19a8c5"
+      }
+    },
+    "firmware_int8_verified": true
+  }
+}

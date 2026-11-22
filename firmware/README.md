@@ -6,7 +6,7 @@ Install esp32 by Espressif Systems3.3.12 using Boards Manager and Chirale_Tensor
 
 To install EVA_MFCC, copy that directory into the sketchbook `libraries/` directory shown in Arduino IDE Preferences. The resulting path is `<sketchbook>/libraries/EVA_MFCC/library.properties`; avoid an extra nested folder. Restart Arduino IDE if needed. Alternatively create a local directory symlink to the repo copy so edits stay synchronized. On the development Mac this link is already installed; collaborators should create their own link or copy. Third-party source code is distributed with applicable file-level license notices; see the library's LICENSES.md.
 
-Select XIAO_ESP32S3, the connected port and USB CDC On Boot Enabled. The recorder needs OPI PSRAM. Open the .ino with the same name as its sketch directory. Generated model/audio arrays are local and must be supplied before compiling inference examples: see [deployment](../deployment/README.md).
+Select XIAO_ESP32S3, the connected port and USB CDC On Boot Enabled. The recorder needs OPI PSRAM. Open the .ino with the same name as its sketch directory. Model-weight arrays are included; recorded reference-audio arrays remain local and must be supplied before compiling inference examples: see [deployment](../deployment/README.md).
 
 ## Programs
 
@@ -27,7 +27,7 @@ New final training uses V3 and FFT512. EVA_MFCC defaults to FFT512 and also supp
 - `tests/eva_b003_mfcc_test/`: B003 float32/int8 on saved PCM, using MFCC13, Mel32 and FFT512. Checks MFCC and predictions against generated PC references; send `r` to repeat.
 - `tests/eva_b003_test/`: B003 INT8 microphone recognition with D1 (GPIO2) motor control, three seconds of pulsed vibration, no BLE. Stops at boot if the saved reference fails. Threshold 0.50 is a provisional baseline, not a calibrated operating threshold. Audio windows are 1100 ms with a nominal 500 ms hop; fresh audio is required after vibration.
 
-Both sketches use artifacts from final run `20261120_152323_263633`. Generated model/audio arrays remain excluded from Git. Compilation alone does not establish on-board parity or live recognition performance. The integrated BLE bracelet now uses the same B003 INT8 model and MFCC13/Mel32/FFT512 front-end; it uses the B003 validation-selected threshold0.78125 and retains the eight-second cancellation/BLE procedure.
+Both sketches use artifacts from final run `20261120_152323_263633`. Model-weight arrays are versioned; recorded reference-audio arrays remain excluded from Git. Compilation alone does not establish on-board parity or live recognition performance. The integrated BLE bracelet now uses the same B003 INT8 model and MFCC13/Mel32/FFT512 front-end; it uses the B003 validation-selected threshold0.78125 and retains the eight-second cancellation/BLE procedure.
 
 ## Three-class bracelet comparison
 
@@ -42,7 +42,7 @@ Four independent sketches preserve the same D1 motor / D2 cancellation, BLE and 
 - `eva_bracelet_T001_dropout050`: three classes, filters8-16-32, kernel7, MFCC13/Mel40, training dropout0.50 (tested regularisation follow-up).
 - `eva_bracelet_T003_dropout025`: three classes, filters8-16-32, kernel3, MFCC20/Mel40, training dropout0.25 (five-fold verification rejected0.50).
 
-Each directory contains the same-named .ino and a DEPLOYMENT.json describing its exact model run. All use FFT512 and INT8. Open only the desired sketch and upload it; the board runs one firmware at a time. Save scores and false activations for identical utterances/conditions; do not interpret these tests as isolating class count alone because architectures differ. Boot checks compare saved PCM/MFCC and expected EVA scores against the PC; three-class sketches check all three output scores. Model/audio .cpp arrays remain local and Git-ignored.
+Each directory contains the same-named .ino and a DEPLOYMENT.json describing its exact model run. All use FFT512 and INT8. Open only the desired sketch and upload it; the board runs one firmware at a time. Save scores and false activations for identical utterances/conditions; do not interpret these tests as isolating class count alone because architectures differ. Boot checks compare saved PCM/MFCC and expected EVA scores against the PC; three-class sketches check all three output scores. Model .cpp arrays are versioned; reference-audio .cpp arrays remain local and Git-ignored. See [pretrained candidates](../models/README.md).
 
 ## Candidate-specific thresholds
 

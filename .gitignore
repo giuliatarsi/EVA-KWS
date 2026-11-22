@@ -62,14 +62,16 @@ results/
 /evaluate.py
 /tests/
 
-# Firmware arrays generated from local audio and trained weights
+# Reference arrays containing local recorded audio
 /firmware/**/reference_data.cpp
-/firmware/**/eva_float32_model.cpp
-/firmware/**/eva_int8_model.cpp
 
 # Local-only preparation/diagnostic tools after repository reorganization
 /local_tools/
-# Generated model arrays (including future main firmware)
-/firmware/**/model_data.cpp
+# Local reference outputs and SavedModel directories
 /firmware/**/reference_expected.json
 /firmware/**/saved_model/
+
+# Curated pretrained deployment candidates (all other checkpoints stay ignored)
+!/models/*/eva_inference.keras
+!/models/*/eva_float32.tflite
+!/models/*/eva_int8.tflite
