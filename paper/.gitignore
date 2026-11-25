@@ -1,0 +1,12 @@
+# LaTeX build artifacts; .bbl is required by the current source
+*.aux
+*.log
+*.blg
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.pdf
