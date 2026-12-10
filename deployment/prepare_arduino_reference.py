@@ -7,7 +7,7 @@ import sys
 PROJECT = Path(__file__).resolve().parents[1]
 if str(PROJECT) not in sys.path:
     sys.path.insert(0,str(PROJECT))
-# None: usa il training finale completo più recente.
+# None: usa il training finale T001 a tre classi più recente.
 RUN_FOLDER = None
 # None: seleziona automaticamente un campione EVA della validation.
 WAV_PATH = None
@@ -18,7 +18,7 @@ def main():
     from training.config import MFCCConfig,write_json
     from training.features import read_clip,mfcc
     from deployment.tflite_export import lite_predictions
-    root=PROJECT/'results'/'final_model'
+    root=PROJECT/'results'/'final_model_three_class'
     run=Path(RUN_FOLDER) if RUN_FOLDER else max(
         (p for p in root.iterdir() if p.is_dir() and (p/'complete.json').exists()),
         key=lambda p:p.name)

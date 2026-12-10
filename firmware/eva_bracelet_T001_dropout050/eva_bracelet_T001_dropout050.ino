@@ -8,6 +8,7 @@
 #include <ESP_I2S.h>
 #include <EVA_MFCC.h>
 #include <math.h>
+#include <esp_heap_caps.h>
 #include <Chirale_TensorFlowLite.h>
 #include "tensorflow/lite/micro/all_ops_resolver.h"
 #include "tensorflow/lite/micro/micro_interpreter.h"
@@ -89,6 +90,54 @@ SystemState currentState = STATE_LISTENING;
 unsigned long preAlarmStartTime = 0;
 unsigned long lastVibrationToggleTime = 0;
 bool motorState = false;
+
+// Resource measurements: live windows only; boot/reference tests are excluded.
+struct TimingStats {
+  uint32_t count = 0;
+  double sum = 0;
+  double sum_squared = 0;
+  float minimum = INFINITY;
+  float maximum = 0;
+  void add(float value) {
+    ++count;
+    sum += value;
+    sum_squared += (double)value * value;
+    minimum = fminf(minimum, value);
+    maximum = fmaxf(maximum, value);
+  }
+  void print(const char *name) const {
+    if (!count) return;
+    double mean = sum / count;
+    double sd = count > 1 ? sqrt(fmax(0.0, (sum_squared - sum * sum / count) / (count - 1))) : 0;
+    Serial.printf("%s: n=%lu mean=%.3f ms SD=%.3f ms min=%.3f ms max=%.3f ms\n",
+      name, (unsigned long)count, mean, sd, minimum, maximum);
+  }
+};
+static TimingStats mfcc_timing, cnn_timing, processing_timing;
+
+void print_resource_report() {
+  Serial.println("\n=== T001 INT8: RISORSE E TEMPI ===");
+  mfcc_timing.print("MFCC");
+  cnn_timing.print("CNN Invoke");
+  processing_timing.print("Elaborazione MFCC+CNN");
+  if (!cnn_timing.count) Serial.println("Nessuna finestra live misurata: attendere durante l'ascolto.");
+  Serial.println("Tempi esclusa acquisizione e stampa seriale; elaborazione include preparazione TFLite e quantizzazione input.");
+  Serial.printf("Buffer statici: ring=%u B finestra=%u B MFCC=%u B arena riservata=%u B\n",
+    (unsigned)sizeof(ring_audio), (unsigned)sizeof(window_audio),
+    (unsigned)sizeof(features), (unsigned)sizeof(arena));
+  const uint32_t caps = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
+  Serial.printf("Heap interno: totale=%u B libero=%u B minimo dal boot=%u B blocco libero maggiore=%u B\n",
+    (unsigned)heap_caps_get_total_size(caps), (unsigned)heap_caps_get_free_size(caps),
+    (unsigned)heap_caps_get_minimum_free_size(caps), (unsigned)heap_caps_get_largest_free_block(caps));
+  Serial.printf("PSRAM: totale=%u B libera=%u B minimo dal boot=%u B\n",
+    (unsigned)heap_caps_get_total_size(MALLOC_CAP_SPIRAM),
+    (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
+    (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_SPIRAM));
+  Serial.printf("BLE connesso=%s | stato=%d | errori lettura audio=%lu\n",
+    deviceConnected ? "si" : "no", (int)currentState, (unsigned long)read_errors);
+  Serial.println("Minimo heap riferito all'intera esecuzione, incluso setup/autotest. Non rappresenta da solo tutta la RAM occupata.");
+  Serial.println("=== FINE REPORT ===\n");
+}
 
 // ==========================================================================
 // 3. CALLBACK E FUNZIONI BLUETOOTH LOW ENERGY (da File B)
@@ -245,6 +294,10 @@ bool analyze(bool reference, uint64_t end_sample, uint32_t errors, uint64_t adva
     return false;
   }
 
+  mfcc_timing.add(dsp_ms);
+  cnn_timing.add(tq);
+  processing_timing.add(elapsed);
+
   double energy = 0;
   int clipped = 0;
   for (size_t i = 0; i < window_samples; ++i) {
@@ -300,7 +353,7 @@ void setup() {
 
   // 4. Test di autodiagnostica modelli MFCC + TFLite (da File A)
   Serial.println("EVA T001_dropout050 INT8 + BLE - audio 1100ms / passo 500ms; INT8");
-  Serial.println("Comandi seriali: p=pausa analisi, s=riprendi, r=test riferimento.");
+  Serial.println("Comandi seriali: p=pausa, s=riprendi, r=riferimento, m=report memoria/tempi, b=azzera tempi.");
   float dummy_conf = 0.0f;
   analyze(true, window_samples, 0, 0, dummy_conf);
   if (!reference_ok) {
@@ -322,6 +375,7 @@ void setup() {
   }
 
   Serial.println("🎙️ ASCOLTO ATTIVO: Sistema pronto.");
+  print_resource_report();
 }
 
 // ==========================================================================
@@ -333,6 +387,13 @@ void loop() {
   // --- Gestione Comandi Seriali di Debug (da File A, sempre accessibili) ---
   while (Serial.available()) {
     char c = Serial.read();
+    if (c == 'm' || c == 'M') print_resource_report();
+    if (c == 'b' || c == 'B') {
+      mfcc_timing = TimingStats{};
+      cnn_timing = TimingStats{};
+      processing_timing = TimingStats{};
+      Serial.println("Statistiche tempi azzerate; minimo heap resta dal boot.");
+    }
     if (c == 'p' || c == 'P') {
       serial_listening_enabled = false;
       Serial.println("⏸️ Analisi in pausa; acquisizione in background ancora attiva.");

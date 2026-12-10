@@ -1,14 +1,17 @@
 # Implementation and validation status
 
-The main application is firmware/eva_bracelet/eva_bracelet.ino. It implements PDM acquisition in a separate task, 1100 ms windows with nominal 500 ms updates, MFCC extraction, INT8 inference and a listening/pre-alarm/sending state machine. Driver D1 and cancellation D2 match the schematic. The binary B003 trigger requires EVA to win and score at least0.78125, selected to maximize EVA F1 on INT8 validation predictions. This optimized validation threshold is not a guarantee of continuous detection performance. The three-class alias uses the T001 threshold0.51171875; named comparison sketches carry their own thresholds in DEPLOYMENT.json.
+## Final version
 
-The pre-alarm lasts eight seconds, with500 ms vibration on/off pulses. A button press cancels it. Otherwise the firmware notifies SOS over BLE. Audio acquired during vibration is invalidated before recognition resumes. With no phone connected the event is logged but is not queued or acknowledged end to end.
+`firmware/eva_bracelet_T001_dropout050/`: XIAO ESP32-S3 Sense, MFCC13/Mel40/FFT512 and INT8 T001 CNN. Threshold 0.51171875 requires EVA to exceed both negative scores. Audio capture runs separately; 1100 ms windows use a nominal 500 ms update interval.
 
-The Flutter app in eva_gateway/lib/main.dart receives BLE SOS, retrieves phone location, stores an alert in Firestore and requests push notifications through the Vercel backend/Firebase Cloud Messaging. The root code_app.dart is an earlier Telegram prototype, not the current gateway. Source implementation does not establish measured delivery reliability, background continuity or battery autonomy.
+Detection starts an eight-second pre-alert with 500 ms motor pulses. D2 cancels; otherwise BLE sends `SOS`. Recognition resumes with fresh audio. With no phone connected, events are logged locally but not queued for later delivery. Flutter/Firestore/Vercel/FCM handle phone location and contact notification requests.
 
-Diagnostics live in firmware/tests/: eva_model_test checks the CNN on saved MFCC; eva_mfcc_test checks saved PCM -> MFCC -> CNN; eva_continuous compares float32/int8 on live audio; eva_vibration_test exercises three seconds of vibration without BLE or cancellation.
+## Recorded evidence
 
-The main bracelet now contains B003 INT8 from final run 20261120_152323_263633: CNN1D filters 8-16-32, kernel 3, 2738 parameters, with MFCC13 / Mel32 / FFT512. Its generated reference header supplies both FFT length and Mel count. EVA_MFCC supports FFT256/512 and Mel32/40; model and preprocessing artifacts must be updated together. The B003 MFCC/model reference test passed on the board; the integrated BLE sketch still requires its live hardware checks. Historical diagnostic sketches retain their matching older references.
+- Five-fold group-disjoint model comparison: selected EVA F1 95.91%.
+- Three new live speakers: 48/50 target detections; 6/50 unintended pre-alerts on similar expressions; three unintended pre-alerts over a separate two-hour listening trial. These aggregate counts are manual annotations.
+- 192 live windows: MFCC 570.750 ms, CNN 6.671 ms, total processing 579.346 ms; acquisition/serial output excluded. Processing exceeds the nominal update interval.
+- Program storage 947,508 bytes; static RAM 206,640 bytes. Detailed serial memory reports are in the experimental archive.
+- USB, no phone connected: approximately 0.31 W listening; estimated 0.46–0.49 W during pulsed pre-alert. These are indicative display-based measurements, not battery-runtime or instantaneous-peak measurements.
 
-
-Measure continuous recognition, thresholds, end-to-end notification latency, RAM and power on the final deployed version. Existing reference parity validates one historical clip, not general recognition accuracy.
+Battery autonomy, notification delivery reliability/latency and background operation still need dedicated assessment. Diagnostic sketches and alternative models are retained separately; their settings/results must not be attributed to T001. [Paper](../paper/) · [Archive](../EVA_experimental_data_v1.zip).

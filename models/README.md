@@ -1,14 +1,14 @@
-# Pretrained EVA candidates
+# Trained deployment candidates
 
-These are the four trained candidates evaluated on the ESP32-S3. Each directory includes the complete inference network with trained weights in Keras, float32 TFLite and fully quantised int8 TFLite formats. `deployment.json` identifies the paired MFCC preprocessing, class order, source training run and activation threshold. `manifest.json` records file sizes and SHA-256 checksums.
+**T001_dropout050 is the final paper model.** Each candidate includes inference-only Keras weights, float32/int8 TFLite and `deployment.json` with preprocessing, labels, source run and threshold. `manifest.json` records sizes and SHA-256 checksums.
 
-| Candidate | Classes | MFCC / Mel | CNN filters | Kernel | Dropout |
-|---|---|---|---|---|---|
-| B001 | eva, non_target | 13 / 32 | 8–16–32 | 7 | 0.25 |
-| B003 | eva, non_target | 13 / 32 | 8–16–32 | 3 | 0.25 |
-| T001_dropout050 | eva, noise, unknown | 13 / 40 | 8–16–32 | 7 | 0.50 |
-| T003_dropout025 | eva, noise, unknown | 20 / 40 | 8–16–32 | 3 | 0.25 |
+| Candidate | Classes | MFCC/Mel | Kernel | Training dropout |
+|---|---|---|---|---|
+| B001 | eva, non_target | 13/32 | 7 | 0.25 |
+| B003 | eva, non_target | 13/32 | 3 | 0.25 |
+| **T001_dropout050** | eva, noise, unknown | 13/40 | 7 | 0.50 |
+| T003_dropout025 | eva, noise, unknown | 20/40 | 3 | 0.25 |
 
-All use 16 kHz audio, 1100 ms windows and FFT512. TFLite files contain the CNN, not microphone capture or MFCC extraction; the corresponding C++ front-end is in `firmware/libraries/EVA_MFCC`. The inference-only Keras files contain the network and weights, without the training optimizer state.
+All use 1D CNN filters 8–16–32, 16 kHz audio, 1100 ms windows and FFT512. TFLite contains the CNN, not microphone acquisition or MFCC extraction. T001's INT8 validation-selected threshold is 0.51171875.
 
-Arduino model arrays (`eva_int8_model.cpp` and available float32 arrays) are versioned beside their sketches. Recorded reference audio arrays (`reference_data.cpp`) remain excluded: sketches using boot self-tests still require those locally generated reference files. Generate matching references using the deployment tools; sharing weights does not include the dataset or experiment output directories.
+Weight arrays are tracked beside the firmware sketches. Recorded-audio reference arrays remain ignored and are available through the final export in the [experimental archive](../EVA_experimental_data_v1.zip). [Deployment instructions](../deployment/README.md).

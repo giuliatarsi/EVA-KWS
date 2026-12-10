@@ -1,15 +1,17 @@
-# Local dataset
+# Dataset V3
 
-Default directory: `<repository>/data_v2/` (excluded from Git).
+1701 clips: **576 eva**, **690 unknown**, **435 noise**; 26 speaker IDs and 10 environment IDs. Recorded with the Sense microphone, labelled/segmented using Edge Impulse. WAV format: PCM16 mono, 16 kHz, 1100 ms.
 
-```
-data_v2/
+```text
+data_v3/
   training/{eva,unknown,noise}/...wav
   test/{eva,unknown,noise}/...wav
 ```
 
-Optional validation/ and test_finale/ use the same class subdirectories. Filenames must preserve Pxx speaker or Axx noise-environment identifiers. Data must be PCM16 mono at 16kHz, 1100ms within configured tolerance. Group or duplicate-audio overlap across original subsets is rejected.
+Optional `validation/` and `test_finale/` use the same class directories. Filenames preserve `Pxx` speaker or `Axx` environment IDs. Keep all recordings/segments of a group together; duplicate audio or group overlap across original subsets is rejected.
 
-Three-class training preserves labels; binary merges unknown/noise into non_target in memory. Cross-validation pools the historical training/test subset and splits by group. Final training pools development data for grouped training/validation and excludes test_finale. Read the configuration before running either entry point.
+`eva` contains the complete “EVA aiutami” phrase. `unknown` includes other speech, isolated phrase components and confusing expressions; `noise` contains non-speech sounds. Binary experiments merge unknown/noise into 1125 negatives in memory.
 
-Edge Impulse supports label assignment and cropping. Only complete activation phrases are positive. Isolated EVA/aiutami and confusing expressions are negatives; inspect crops to avoid accidental phrase boundaries across utterances. Keep all recordings of a participant grouped, including the new hard negatives. New dataset versions need matched evaluation when comparing models.
+Grouped cross-validation pools historical training/test data. Final export uses a grouped training/validation split and excludes `test_finale` if present. Model-selection and threshold-calibration data are not an untouched final test.
+
+Data are published in the [experimental ZIP](../EVA_experimental_data_v1.zip), not as ordinary WAV files. Recover them using `python tools/unpack_experiments.py --destination output/recovered_v1`, then copy `output/recovered_v1/data_v3/` to the repository root. New versions should preserve group IDs and matched evaluation protocols.

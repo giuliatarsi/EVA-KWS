@@ -75,3 +75,7 @@ results/
 !/models/*/eva_inference.keras
 !/models/*/eva_float32.tflite
 !/models/*/eva_int8.tflite
+
+# Reconstructible dependencies and extracted experimental archive
+**/node_modules/
+/EVA_experimental_data/

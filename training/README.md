@@ -1,20 +1,22 @@
-# Python training
+# Training
 
-Open `train.py` here in Spyder and use F5, or run `python -m training.train` from the repository root. Open `train_final.py` for the single final training/export. The repository root, not this directory, contains local datasets and outputs.
+Run commands from the repository root in an environment matching `requirements.txt`. Restore `data_v3/` from the experimental archive first; [dataset format](../docs/dataset.md).
 
-| Module | Responsibility |
-|---|---|
-| config.py | Dataclasses, repository-root paths and serialization |
-| data.py | WAV indexing, integrity, labels, grouped validation |
-| features.py | Official-source MFCC front-end and feature cache |
-| models.py | Configurable CNN1D/CNN2D construction |
-| experiments.py | Training, checkpoint selection and saved-run evaluation |
-| cross_validation.py | Grouped folds and experiment scheduling |
-| metrics.py / keras_metrics.py | Classification metrics and training EVA AUC |
-| cv_reports.py | Fold/aggregate histories and confusion matrices |
-| campaigns.py | Matched three-class plan and binary comparisons |
-| third_party/ | Python DSP implementation with original notices |
+```sh
+python -m training.train                    # Selected T001: grouped five-fold CV
+python -m training.train_final_three_class  # Final T001 fit + float32/int8 export
+```
 
-Data/cache/results paths derive from `Path(__file__).resolve().parents[1]`. Existing artifacts at the repository root remain usable. The reorganization does not change the MFCC math, architecture, dataset, or checkpoint selection. The typo `MODE='sinlge'` has been corrected to `single`; current user configuration remains binary with the compact 13/40 CNN1D 8/16 k5 candidate.
+Spyder users can open these files and run F5. Check configuration before running: these commands train models.
 
-Main grid controls: FEATURES, GRID_FAMILIES, GRID_FILTERS, GRID_KERNELS and GRID_LEARNING_RATES. SELECTED_CONFIGURATIONS specifies exact feature/model pairs. The three-class campaign overrides training settings per case. Validation selects weights; repeated outer-fold comparisons are development/model-selection estimates.
+## Experiments
+
+- `train.py`: defaults to the final T001 configuration. To repeat the full campaign set `MODE='custom_grid'`, `GRID_SCOPE='overnight_v3'`: 96 architecture/MFCC cases per task, binary and three-class, followed by winner regularisation variants.
+- `overnight_campaign.py`: complete V3 campaign scheduler.
+- `t001_dropout050_optimization.py`: batch-size/learning-rate follow-up.
+- `t002_dropout_comparison.py`, `t003_followup.py`: additional candidate comparisons. Some follow-ups read the original V3 campaign outputs; restore them with the archive recovery utility before running.
+- `train_final.py`: alternative binary B003 export; not the final paper model.
+
+V3 contains 1701 segments. All recordings from a speaker/environment remain grouped. Five outer folds support model comparison; internal validation selects the lowest-validation-loss checkpoint over 100 epochs. Fold results used for model selection and final-export validation are not independent final-test estimates.
+
+Paths resolve from the repository root. Outputs go to `results/`, MFCC caches to `cache/`; neither is normally committed. [Deployment](../deployment/README.md) · [Experimental archive](../EVA_experimental_data_v1.zip).

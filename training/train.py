@@ -15,14 +15,14 @@ from training.config import Settings, MFCCConfig, ModelConfig
 
 MODE = 'single'  # Scegliere SOLO 'single' oppure 'custom_grid'
 SETTINGS = Settings(
-    data_dir=PROJECT/'data_v2',       # Sostituire con la cartella dei WAV da 1100 ms
+    data_dir=PROJECT/'data_v3',       # Sostituire con la cartella dei WAV da 1100 ms
     output_dir=PROJECT/'results',
     cache_dir=PROJECT/'cache',
     cross_validation=True,        # Riunisce train/test e fa CV per gruppi
     n_folds=5,                   # Ogni gruppo è test una volta
     show_plots=True,             # In single; nelle grid nessuna finestra grafica
     class_weight_mode='none',    # 'balanced': pesi di classe dal training di ogni fold
-    binary=True,                 # True: unknown + noise -> non_target
+    binary=False,                # True: unknown + noise -> non_target
     seeds=(42,),                  # (42, 123, 2026) per tre ripetizioni
     epochs=100,
     batch_size=128,
@@ -33,7 +33,7 @@ SETTINGS = Settings(
     time_mask_max_frames=1,
 )
 SINGLE_FEATURE = MFCCConfig(n_mfcc=13, n_mels=40, n_fft=512)
-SINGLE_MODEL = ModelConfig(family='cnn1d',filters=(8,16),kernel=5,dropout=.25)
+SINGLE_MODEL = ModelConfig(family='cnn1d',filters=(8,16,32),kernel=7,dropout=.50)
 
 # %% GRID PERSONALIZZABILE
 # Per avviare: impostare MODE = 'custom_grid' in alto, poi F5.
@@ -48,7 +48,7 @@ FEATURES = [
     MFCCConfig(n_mfcc=13, n_mels=40),  # Più filtri Mel
     MFCCConfig(n_mfcc=20, n_mels=40),  # Più coefficienti e filtri Mel
 ]
-# Tutte: audio 16 kHz, clip 1100 ms, frame/hop 20 ms, FFT256, CMVNW101.
+# Tutte: audio 16 kHz, clip 1100 ms, frame/hop 20 ms, FFT512, CMVNW101.
 # DSP EI versione 4 assunta; da verificare con l'export del proprio progetto.
 
 GRID_FAMILIES = ['cnn1d', 'cnn2d']
@@ -72,7 +72,7 @@ MODELS = [
 # Queste varianti sono esperimenti, non repliche esatte di architetture pubblicate.
 
 # %% GRID MIRATA: SOLO COPPIE SELEZIONATE, NON UN PRODOTTO CARTESIANO
-GRID_SCOPE = 'three_class_campaign'  # 'three_class_campaign', 'selected' oppure 'full'
+GRID_SCOPE = 't003_followup'  # 't003_followup', 'overnight_v3', 'three_class_campaign', 'selected', 'full'
 # ID Gxx = posizione nella grid originale a batch 64, ordinata per F1 EVA.
 # Ogni riga associa ESATTAMENTE una configurazione MFCC a una rete.
 SELECTED_CONFIGURATIONS = [
@@ -135,6 +135,12 @@ def get_selected_configurations():
 def main():
     from dataclasses import replace
     import math
+    if MODE == 'custom_grid' and GRID_SCOPE == 't003_followup':
+        from training.t003_followup import run_t003_followup
+        return run_t003_followup(SETTINGS)
+    if MODE == 'custom_grid' and GRID_SCOPE == 'overnight_v3':
+        from training.overnight_campaign import run_overnight_campaign
+        return run_overnight_campaign(SETTINGS)
     if MODE == 'custom_grid' and GRID_SCOPE == 'three_class_campaign':
         from training.campaigns import run_three_class_campaign
         return run_three_class_campaign(SETTINGS,
