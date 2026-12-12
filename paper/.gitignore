@@ -10,3 +10,6 @@
 *.fdb_latexmk
 *.synctex.gz
 *.pdf
+
+# Published main paper
+!conference_101719.pdf

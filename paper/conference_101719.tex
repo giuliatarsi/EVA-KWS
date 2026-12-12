@@ -8,6 +8,7 @@
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{float}
+\usepackage[hidelinks]{hyperref}
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 \begin{document}
@@ -144,7 +145,7 @@ The prototype uses the XIAO ESP32-S3 Sense, with BLE connectivity, 8 MB of flash
 \begin{figure}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/hardware_schematic.png}
-    \caption{Electrical connections of the EVA bracelet. The LiPo battery represents the wearable power configuration; bench tests use USB power.}
+    \caption{Electrical connections of the EVA bracelet, created using KiCad. The LiPo battery represents the wearable power configuration; bench tests use USB power.}
     \label{fig:hardware_schematic}
 \end{figure}
 
@@ -270,6 +271,8 @@ Continuous listening drew approximately 60 mA at 5.12 V, corresponding to approx
 
 The Flutter application subscribes to the alarm characteristic and, on receiving \texttt{SOS}, retrieves the smartphone's current coordinates and generates a map link. It records the event in Firestore and sends the user identifier and location link to the Vercel backend via an HTTP POST request. The backend retrieves the configured emergency contacts and their device tokens from Firestore, then requests push notifications through Firebase Cloud Messaging. Contacts therefore require registered application accounts and notification-enabled devices. Local recognition does not require Internet access, whereas remote notification depends on BLE connectivity, location and notification permissions, and network access.
 
+
+The full implementation and experimental results are available at \url{https://github.com/giuliatarsi/EVA-KWS}.
 
 \section{Conclusions}
 The selected compact CNN achieved a mean EVA F1 of 95.91\% in group-disjoint cross-validation and detected 48 of 50 live target utterances from unseen speakers. The improvement obtained through regularisation without increasing model size suggests that further progress should focus on generalisation and data coverage before increasing network complexity. The remaining missed requests and unintended pre-alerts show that effective target recognition does not by itself ensure reliable rejection of everyday non-target audio.

@@ -35,6 +35,6 @@ git lfs pull
 - **Python:** use a compatible TensorFlow environment; `requirements.txt` lists dependencies. In a new environment: `python -m pip install -r requirements.txt`. See [training](training/README.md).
 - **Bracelet:** use `firmware/eva_bracelet_T001_dropout050/`. See [Arduino setup](firmware/README.md) and [hardware](docs/hardware.md).
 - **App/backend:** see [gateway setup](eva_gateway/README.md).
-- **Paper:** see [LaTeX instructions](paper/README.md).
+- **Paper:** [read the PDF](paper/conference_101719.pdf) or see [LaTeX instructions](paper/README.md).
 
 The archive is a versioned experimental snapshot. Normal local datasets, caches and results remain ignored; curated models and the LFS archive are published. Retain the bundled DSP source/license notices. `code_app.dart` is a historical Telegram prototype; the current app is `eva_gateway/lib/main.dart`.

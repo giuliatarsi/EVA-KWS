@@ -12,6 +12,6 @@ Detection starts an eight-second pre-alert with 500 ms motor pulses. D2 cancels;
 - Three new live speakers: 48/50 target detections; 6/50 unintended pre-alerts on similar expressions; three unintended pre-alerts over a separate two-hour listening trial. These aggregate counts are manual annotations.
 - 192 live windows: MFCC 570.750 ms, CNN 6.671 ms, total processing 579.346 ms; acquisition/serial output excluded. Processing exceeds the nominal update interval.
 - Program storage 947,508 bytes; static RAM 206,640 bytes. Detailed serial memory reports are in the experimental archive.
-- USB, no phone connected: approximately 0.31 W listening; estimated 0.46–0.49 W during pulsed pre-alert. These are indicative display-based measurements, not battery-runtime or instantaneous-peak measurements.
+- USB, smartphone connected via BLE: approximately 60 mA at 5.12 V (0.31 W) during listening; 120–130 mA during motor-on phases and an estimated 0.46–0.49 W averaged over the pulsed pre-alert. Displayed current returned to approximately 60 mA during alarm transmission. The tester displays current in 10 mA increments and may not resolve finer variations; these readings do not measure battery runtime.
 
 Battery autonomy, notification delivery reliability/latency and background operation still need dedicated assessment. Diagnostic sketches and alternative models are retained separately; their settings/results must not be attributed to T001. [Paper](../paper/) · [Archive](../EVA_experimental_data_v1.zip).
