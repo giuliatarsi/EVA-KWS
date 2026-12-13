@@ -1700,7 +1700,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "LiPo 1S 3,7 V"
+		(property "Value" "LiPo 1S 3.7 V"
 			(at 152.4 130.2384 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1893,7 +1893,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "Adafruit 1201 – Motorino vibrante"
+		(property "Value" "Adafruit 1201 – Vibration motor"
 			(at 173.99 62.2299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2064,7 +2064,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "Pulsante di annullamento (NO)"
+		(property "Value" "Cancellation button (NO)"
 			(at 113.03 125.7299 90)
 			(show_name no)
 			(do_not_autoplace no)

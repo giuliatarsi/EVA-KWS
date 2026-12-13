@@ -79,3 +79,7 @@ results/
 # Reconstructible dependencies and extracted experimental archive
 **/node_modules/
 /EVA_experimental_data/
+
+# KiCad local preferences and editor locks
+*.kicad_prl
+*.lck
