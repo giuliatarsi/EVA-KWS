@@ -31,7 +31,7 @@ cd EVA-KWS
 git lfs pull
 ```
 
-- **Data/results:** download [EVA_experimental_data_v1.zip](EVA_experimental_data_v1.zip), read its README and verify with `shasum -a 256 -c EVA_experimental_data_v1.zip.sha256`. The archive contains exact-duplicate mappings; use `python tools/unpack_experiments.py --destination output/recovered_v1` to reconstruct original paths. Copy recovered `data_v3/` to the repository root before training. Do not commit the extracted tree.
+- **Data/results:** download [EVA_experimental_data_v1.zip](EVA_experimental_data_v1.zip), read its README and verify with `shasum -a 256 -c EVA_experimental_data_v1.zip.sha256`. The archive contains exact-duplicate mappings; use `python tools/unpack_experiments.py --destination output/recovered_v1` to reconstruct original paths. Copy recovered `data/` to the repository root before training. Do not commit the extracted tree.
 - **Python:** use a compatible TensorFlow environment; `requirements.txt` lists dependencies. In a new environment: `python -m pip install -r requirements.txt`. See [training](training/README.md).
 - **Bracelet:** use `firmware/eva_bracelet_T001_dropout050/`. See [Arduino setup](firmware/README.md) and [hardware](docs/hardware.md).
 - **App/backend:** see [gateway setup](eva_gateway/README.md).

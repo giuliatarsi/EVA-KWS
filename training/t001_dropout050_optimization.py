@@ -16,7 +16,7 @@ def main():
  reference=next(x for x in rows if x['binary']=='False' and x['campaign_name']=='ablation_dropout050')
  old=json.loads((campaign/'protocol.json').read_text())['settings']
  base=PROJECT/'results/t001_dropout050_optimization'
- settings=Settings(**{**old,'data_dir':PROJECT/'data_v3','cache_dir':PROJECT/'cache','output_dir':base,'binary':False,'show_plots':False,'save_plots':True,'seeds':tuple(old['seeds'])})
+ settings=Settings(**{**old,'data_dir':PROJECT/'data','cache_dir':PROJECT/'cache','output_dir':base,'binary':False,'show_plots':False,'save_plots':True,'seeds':tuple(old['seeds'])})
  feature=MFCCConfig(n_mfcc=13,n_mels=40,n_fft=512)
  model=ModelConfig(family='cnn1d',filters=(8,16,32),kernel=7,dropout=.50)
  assert settings.gaussian_std==.45 and settings.time_mask_max_frames==1

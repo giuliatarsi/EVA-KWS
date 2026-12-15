@@ -19,16 +19,24 @@ def index_dataset(root, binary=False):
     if not root.is_dir():
         raise ValueError(f'Cartella dataset assente: {root}. Leggere README.md.')
     records = []
+    path_map = root / '_metadata' / 'path_map.csv'
+    original_paths = {}
+    if path_map.exists():
+        with path_map.open(newline='') as f:
+            original_paths = {r['relative']: r['original_relative'] for r in csv.DictReader(f)}
     for p in sorted(root.rglob('*')):
         if not p.is_file() or p.suffix.lower() != '.wav' or p.name.startswith('.'):
             continue
         rel = p.relative_to(root)
-        if len(rel.parts) < 3 or rel.parts[0] not in SUBSETS or rel.parts[1] not in LABELS:
-            raise ValueError(f'Struttura non riconosciuta: {rel}. Attesa training/eva/file.wav ecc.')
+        if len(rel.parts) == 2 and rel.parts[0] in LABELS:
+            label, subset = rel.parts[0], 'train'
+        elif len(rel.parts) >= 3 and rel.parts[0] in SUBSETS and rel.parts[1] in LABELS:
+            label, subset = rel.parts[1], SUBSETS[rel.parts[0]]
+        else:
+            raise ValueError(f'Struttura non riconosciuta: {rel}. Attesa eva/file.wav, noise/file.wav o unknown/file.wav.')
         match = re.search(r'(?:^|_)([PA]\d+)(?=_|\.|$)', p.stem, re.I)
         if not match:
             raise ValueError(f'Manca il gruppo Pxx/Axx nel nome: {rel}')
-        label = rel.parts[1]
         content = p.read_bytes()
         try:
             with wave.open(str(p), 'rb') as w:
@@ -38,11 +46,13 @@ def index_dataset(root, binary=False):
             raise ValueError(f'WAV PCM non leggibile: {rel}') from exc
         records.append(dict(path=str(p), relative=str(rel), original_label=label,
                             label=('non_target' if binary and label != 'eva' else label),
-                            group=match.group(1).upper(), subset=SUBSETS[rel.parts[0]],
+                            group=match.group(1).upper(), subset=subset,
                             sha256=hashlib.sha256(content).hexdigest(), audio_hash=audio_hash,
                             rate=fmt[0], channels=fmt[1], width=fmt[2], frames=fmt[3]))
     if not records:
         raise ValueError(f'Nessun WAV trovato in {root}')
+    # Keep historical record order so relocation does not alter grouped folds.
+    records.sort(key=lambda r: original_paths.get(r['relative'], r['relative']))
     _check_overlap(records)
     return records
 

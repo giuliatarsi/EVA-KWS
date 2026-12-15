@@ -1,6 +1,6 @@
 # Training
 
-Run commands from the repository root in an environment matching `requirements.txt`. Restore `data_v3/` from the experimental archive first; [dataset format](../docs/dataset.md).
+Run commands from the repository root in an environment matching `requirements.txt`. Restore `data/` from the experimental archive first; [dataset format](../docs/dataset.md).
 
 ```sh
 python -m training.train                    # Selected T001: grouped five-fold CV

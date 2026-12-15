@@ -15,7 +15,7 @@ from training.config import Settings, MFCCConfig, ModelConfig
 
 MODE = 'single'  # Scegliere SOLO 'single' oppure 'custom_grid'
 SETTINGS = Settings(
-    data_dir=PROJECT/'data_v3',       # Sostituire con la cartella dei WAV da 1100 ms
+    data_dir=PROJECT/'data',       # Sostituire con la cartella dei WAV da 1100 ms
     output_dir=PROJECT/'results',
     cache_dir=PROJECT/'cache',
     cross_validation=True,        # Riunisce train/test e fa CV per gruppi

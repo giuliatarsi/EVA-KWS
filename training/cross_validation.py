@@ -10,7 +10,8 @@ from training.data import index_dataset, split_validation, fingerprint, save_ind
 
 
 def make_folds(records, n_splits=5, seed=42, validation_fraction=.2):
-    # Le vecchie cartelle training/validation/test vengono riunite, senza spostare i WAV.
+    # Il dataset in data/{eva,noise,unknown} viene suddiviso per gruppo.
+    # Rimane compatibile con le vecchie cartelle training/validation/test.
     # Un eventuale test_finale esplicito non entra nella CV.
     pool = [dict(r) for r in records if r['subset'] != 'test_finale']
     for r in pool:

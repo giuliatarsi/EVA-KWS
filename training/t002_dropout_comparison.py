@@ -18,7 +18,7 @@ def main():
                   and x['family']=='cnn1d' and x['filters']=='8-16-32'
                   and x['kernel']=='5' and x['n_mfcc']=='13' and x['n_mels']=='40')
     old=json.loads((campaign/'protocol.json').read_text())['settings']
-    settings=Settings(**{**old,'data_dir':PROJECT/'data_v3',
+    settings=Settings(**{**old,'data_dir':PROJECT/'data',
                          'cache_dir':PROJECT/'cache',
                          'output_dir':PROJECT/'results/t002_dropout_comparison',
                          'binary':False,'show_plots':False,'save_plots':True,

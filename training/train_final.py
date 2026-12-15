@@ -15,7 +15,7 @@ from training.config import Settings, MFCCConfig, ModelConfig
 from deployment.tflite_export import export_models
 
 SETTINGS = Settings(
-    data_dir=PROJECT/'data_v3', output_dir=PROJECT/'results'/'final_model',
+    data_dir=PROJECT/'data', output_dir=PROJECT/'results'/'final_model',
     cache_dir=PROJECT/'cache', binary=True, validation_fraction=.20,
     split_seed=42, seeds=(42,), epochs=100, batch_size=128,
     learning_rate=.005, early_stopping=False, gaussian_std=.45,
